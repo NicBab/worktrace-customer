@@ -10,8 +10,8 @@ const OrgContext = createContext();
 // In a future sprint, memberships will be loaded from the Membership entity scoped to the
 // current user; for now we derive from demo data keyed to the signed-in user.
 export function OrgProvider({ children }) {
-  const { user } = useAuth();
-  const [activeOrgId, setActiveOrgId] = useState(() => localStorage.getItem("wt-active-org") || DEMO_ORGANIZATIONS[0].id);
+  const { user, customerMemberships } = useAuth();
+  const [activeOrgId, setActiveOrgId] = useState(() => localStorage.getItem("wt-active-org") || customerMemberships[0]?.customer.organizationId);
 
   useEffect(() => {
     localStorage.setItem("wt-active-org", activeOrgId);
@@ -33,10 +33,10 @@ export function OrgProvider({ children }) {
 
   const organizations = useMemo(
     () =>
-      DEMO_ORGANIZATIONS.map((o) =>
+      customerMemberships.map(m=>({id:m.customer.organizationId,name:m.customer.name,subscriptionPlan:"starter"})).map((o) =>
         planOverrides[o.id] ? { ...o, subscriptionPlan: planOverrides[o.id] } : o
       ),
-    [planOverrides]
+    [planOverrides,customerMemberships]
   );
 
   const activeOrg = useMemo(
@@ -45,7 +45,7 @@ export function OrgProvider({ children }) {
   );
 
   const activeUserCount = useMemo(
-    () => DEMO_TEAM.filter((m) => m.status === "active").length,
+    () => 0,
     []
   );
 
@@ -73,7 +73,7 @@ export function OrgProvider({ children }) {
       activeOrg,
       activeOrgId,
       setActiveOrgId,
-      teamMembers: DEMO_TEAM,
+      teamMembers: [],
       activeUserCount,
       seats,
       changePlan,

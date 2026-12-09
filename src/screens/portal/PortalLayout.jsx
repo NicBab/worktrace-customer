@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation } from "react-router-dom";
 import { Globe, ClipboardList, FolderKanban, FileText, Receipt, FolderOpen, CheckSquare, MessageSquare, User, ArrowLeft } from "lucide-react";
 import { usePortalCustomer } from "@/lib/hooks/usePortal";
 import { cn } from "@/lib/utils";
+import {useAuth} from "@/lib/AuthContext";
 import Logo from "@/components/brand/Logo";
 
 const PORTAL_NAV = [
@@ -19,6 +20,7 @@ const PORTAL_NAV = [
 
 export default function PortalLayout() {
   const location = useLocation();
+  const {logout,user}=useAuth();
   const customer = usePortalCustomer();
 
   return (
@@ -29,7 +31,7 @@ export default function PortalLayout() {
           <span className="text-muted-foreground/30">|</span>
           <span className="text-sm font-medium truncate">{customer?.name || "Customer Portal"}</span>
         </div>
-        
+        <div className="flex items-center gap-3"><span className="text-sm">{user?.full_name}</span><button className="text-sm text-primary" onClick={logout}>Sign out</button></div>
       </header>
 
       <div className="flex flex-1 overflow-hidden">

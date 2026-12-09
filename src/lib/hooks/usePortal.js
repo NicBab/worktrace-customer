@@ -1,9 +1,2 @@
-import { useCustomers } from "@/lib/hooks/useOps";
-
-// Returns the customer record for the portal user.
-// In production, this maps the authenticated user to their customer account.
-// During development, uses the first customer in the organization.
-export function usePortalCustomer() {
-  const { data: customers } = useCustomers();
-  return customers?.[0] || null;
-}
+import {useAuth} from '@/lib/AuthContext';
+export function usePortalCustomer(){const {customerMemberships,user}=useAuth();const m=customerMemberships[0];return m?{id:m.customerId,name:m.customer.name,organizationId:m.customer.organizationId,role:m.role,email:user?.email}:null;}
